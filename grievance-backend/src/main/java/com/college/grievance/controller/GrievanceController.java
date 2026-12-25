@@ -56,6 +56,7 @@ public class GrievanceController {
         otpStorage.put(recipient, otp);
 
         String whatsappUrl = "";
+        boolean emailSent = false;
 
         if (recipient.contains("@") && mailSender != null) {
             try {
@@ -64,9 +65,11 @@ public class GrievanceController {
                 message.setSubject("Campus Grievance Portal - Login OTP");
                 message.setText("Dear Student,\n\nYour verification OTP code is: " + otp + "\n\nRegards,\nCampus Grievance Portal");
                 mailSender.send(message);
+                emailSent = true;
                 System.out.println("📧 [GMAIL SENT] OTP sent to: " + recipient);
             } catch (Exception e) {
                 System.out.println("⚠️ Gmail Error: " + e.getMessage());
+                System.out.println("📧 [FALLBACK OTP] Code for " + recipient + " is: " + otp);
             }
         } else {
             String messageText = "Hello! Your Campus Grievance Portal OTP is: " + otp;
@@ -77,6 +80,10 @@ public class GrievanceController {
         response.put("status", "success");
         response.put("message", "OTP generated successfully!");
         response.put("whatsappUrl", whatsappUrl);
+        response.put("emailSent", String.valueOf(emailSent));
+        if (!emailSent) {
+            response.put("fallbackOtp", otp);
+        }
         return response;
     }
 

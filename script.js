@@ -44,7 +44,13 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
                     window.open(data.whatsappUrl, '_blank');
                 }
 
-                alert('OTP generated! Check your WhatsApp window (or VS Code terminal).');
+                if (data.emailSent === 'true') {
+                    alert('OTP sent to your email! Please check your inbox (or Spam folder).');
+                } else if (data.fallbackOtp) {
+                    alert('OTP generated: ' + data.fallbackOtp + ' (Direct email/SMS delivery is unavailable on free hosting, so OTP is shown here for login.)');
+                } else {
+                    alert('OTP generated! Check your WhatsApp window or server logs.');
+                }
                 
                 // Change password field to OTP input field
                 document.getElementById('password').placeholder = "Enter 4-digit OTP";
