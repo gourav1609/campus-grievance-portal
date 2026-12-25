@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Grievance Portal - Project Presentation</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0e7490;
+            --accent: #10b981;
+            --dark: #0f172a;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: #1e293b;
+            color: white;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .top-bar .title-tag {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .top-bar .badge {
+            background-color: var(--accent);
+            color: #064e3b;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-ctrl {
+            background-color: #334155;
+            color: white;
+            border: 1px solid #475569;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-ctrl:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+
+        /* Presentation Container */
+        .presentation-wrapper {
+            flex: 1;
+            position: relative;
+            background-color: #0b1120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            height: calc(100vh - 120px);
+            max-height: 675px; /* 16:9 Aspect Ratio */
+            background: var(--light-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 45px 55px;
+            position: relative;
+            flex-direction: column;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.99); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Slide Components */
+        .slide-tag {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .slide-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .slide-divider {
+            width: 100%;
+            height: 2px;
+            background: var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        /* Dark Slide (Title & Conclusion) */
+        .slide.dark-theme {
+            background-color: #0f172a;
+            color: white;
+            justify-content: center;
+            align-items: flex-start;
+            border-top: 6px solid var(--accent);
+        }
+
+        .slide.dark-theme .slide-title {
+            color: white;
+            font-size: 46px;
+            margin-bottom: 20px;
+        }
+
+        .slide.dark-theme .slide-tag {
+            color: var(--accent);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .slide.dark-theme .subtitle {
+            font-size: 20px;
+            color: #cbd5e1;
+            line-height: 1.5;
+            max-width: 900px;
+            margin-bottom: 35px;
+        }
+
+        .info-card-dark {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 25px;
+            border-radius: 8px;
+            width: 100%;
+        }
+
+        /* Content Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            flex: 1;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .card-list li {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .card-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary-light);
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .card-list.check li::before {
+            content: "✔";
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        /* Code Block */
+        .code-box {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-x: auto;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Table */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tech-table th {
+            background-color: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+        }
+
+        .tech-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .tech-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        /* Progress Footer */
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 9%;
+            transition: width 0.3s ease;
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; overflow: visible; height: auto; }
+            .top-bar, .progress-bar-container { display: none !important; }
+            .presentation-wrapper { padding: 0; background: white; }
+            .slide { display: flex !important; page-break-after: always; max-height: none; height: 100vh; margin-bottom: 20px; box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <div class="title-tag">
+            <span class="badge">MAJOR PROJECT</span>
+            <span>Campus Grievance Portal — Presentation Deck</span>
+        </div>
+        <div class="controls">
+            <span id="slideCounter" style="color: #94a3b8; font-weight: bold; margin-right: 10px;">Slide 1 of 11</span>
+            <button class="btn-ctrl" onclick="prevSlide()">◀ Prev (Left Arrow)</button>
+            <button class="btn-ctrl" onclick="nextSlide()">Next (Right Arrow) ▶</button>
+            <button class="btn-ctrl" onclick="toggleFullScreen()">⛶ Fullscreen</button>
+            <button class="btn-ctrl" onclick="window.print()">🖨 Print / PDF</button>
+        </div>
+    </div>
+
+    <!-- Presentation Area -->
+    <div class="presentation-wrapper">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide dark-theme active">
+            <div class="slide-tag">FINAL YEAR COMPUTER SCIENCE PROJECT</div>
+            <h1 class="slide-title">Campus Grievance Portal</h1>
+            <div class="subtitle">
+                A Comprehensive Full-Stack Web Application for Automated, Confidential, and Streamlined Student Grievance Redressal with Smart Anti-Ragging Identity Protection.
+            </div>
+            <div class="info-card-dark">
+                <div style="display: flex; justify-content: space-between; font-size: 14px; color: #94a3b8;">
+                    <div><b>Domain:</b> Full-Stack Web Architecture</div>
+                    <div><b>Backend:</b> Spring Boot 3.2 & Java 17</div>
+                    <div><b>Database:</b> In-Memory H2 & JPA</div>
+                    <div><b>Frontend:</b> Responsive HTML5 & ES6</div>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 9.09%;"></div></div>
+        </div>
+
+        <!-- SLIDE 2: Introduction & Motivation -->
+        <div class="slide">
+            <div class="slide-tag">PROJECT BACKGROUND</div>
+            <h2 class="slide-title">Introduction & Institutional Need</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-2">
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--primary);">🏫 Campus Grievance Landscape</div>
+                    <ul class="card-list">
+                        <li>Modern educational campuses accommodate thousands of students across departments, hostels, canteens, and transport hubs.</li>
+                        <li>Students regularly face diverse issues ranging from academic schedules and infrastructure defects to sensitive issues like ragging or harassment.</li>
+                        <li><b>UGC Mandate:</b> Higher education guidelines strictly require educational institutions to establish accessible and fair grievance redressal mechanisms.</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--secondary);">💡 Why Digital Redressal?</div>
+                    <ul class="card-list">
+                        <li><b>24/7 Accessibility:</b> Students can submit issues anywhere, anytime without physical visits to administrative offices.</li>
+                        <li><b>Transparency & Auditability:</b> Every grievance is logged with a timestamp, unique ID, and tracked throughout its resolution lifecycle.</li>
+                        <li><b>Confidentiality:</b> Protects students from fear of academic or social repercussions when reporting severe incidents.</li>
+                        <li><b>Zero Bureaucracy:</b> Eliminates paper-based delays and lost complaints.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 18.18%;"></div></div>
+        </div>
+
+        <!-- SLIDE 3: Problem Statement -->
+        <div class="slide">
+            <div class="slide-tag">CHALLENGES IN CURRENT SYSTEM</div>
+            <h2 class="slide-title">Problem Statement</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-4">
+                <div class="content-card" style="border-left: 4px solid #ef4444;">
+                    <div class="card-header" style="color: #ef4444;">📦 Physical Suggestion Boxes</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Rarely checked, prone to damage or tampering, and offer zero feedback or status tracking to the victim or reporting student.
+                    </p>
+                </div>
+                <div class="content-card" style="border-left: 4px solid #f59e0b;">
+                    <div class="card-header" style="color: #f59e0b;">🔒 Fear of Identity Exposure</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Students facing harassment or bullying hesitate to report openly due to intimidation, peer pressure, or fear of victim blaming.
+                    </p>
+                </div>
+                <div class="content-card" style="border-left: 4px solid #3b82f6;">
+                    <div class="card-header" style="color: #3b82f6;">📧 Chaotic Email Queues</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Complaints sent to college admin email IDs get lost in inbox clutter, lack categorization, and have no resolution timelines.
+                    </p>
+                </div>
+                <div class="content-card" style="border-left: 4px solid #8b5cf6;">
+                    <div class="card-header" style="color: #8b5cf6;">🔑 Password Fatigue</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Requiring accounts with forgotten passwords deters students when urgent help is needed. Simple OTP verification solves this.
+                    </p>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 27.27%;"></div></div>
+        </div>
+
+        <!-- SLIDE 4: Proposed Solution & Objectives -->
+        <div class="slide">
+            <div class="slide-tag">PROJECT OBJECTIVES</div>
+            <h2 class="slide-title">Proposed Solution & Key Goals</h2>
+            <div class="slide-divider"></div>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="content-card" style="padding: 16px 20px;">
+                    <b style="color: var(--primary); font-size: 16px;">1. Passwordless Multi-Channel OTP Authentication:</b>
+                    <p style="font-size: 14px; margin-top: 4px; color: var(--text-main);">
+                        Students log in securely via real Gmail SMTP OTP or Mobile verification without remembering passwords.
+                    </p>
+                </div>
+                <div class="content-card" style="padding: 16px 20px;">
+                    <b style="color: var(--secondary); font-size: 16px;">2. Smart Automated Anti-Ragging Identity Masking:</b>
+                    <p style="font-size: 14px; margin-top: 4px; color: var(--text-main);">
+                        Intelligent keyword analyzer automatically masks student identity as <i>"Anonymous"</i> whenever sensitive keywords are detected.
+                    </p>
+                </div>
+                <div class="content-card" style="padding: 16px 20px;">
+                    <b style="color: var(--accent); font-size: 16px;">3. Role-Based Administrative Management:</b>
+                    <p style="font-size: 14px; margin-top: 4px; color: var(--text-main);">
+                        College administrators can review, follow-up, mark resolved, or delete tickets with real-time UI synchronization.
+                    </p>
+                </div>
+                <div class="content-card" style="padding: 16px 20px;">
+                    <b style="color: #8b5cf6; font-size: 16px;">4. High-Performance Lightweight Architecture:</b>
+                    <p style="font-size: 14px; margin-top: 4px; color: var(--text-main);">
+                        Spring Boot 3 REST APIs combined with native JavaScript ensures ultra-fast response times with zero client-side dependencies.
+                    </p>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 36.36%;"></div></div>
+        </div>
+
+        <!-- SLIDE 5: Architecture & Data Flow -->
+        <div class="slide">
+            <div class="slide-tag">SYSTEM DESIGN</div>
+            <h2 class="slide-title">3-Tier System Architecture</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-3">
+                <div class="content-card" style="border-top: 4px solid var(--primary);">
+                    <div class="card-header">Presentation Layer</div>
+                    <ul class="card-list check">
+                        <li>HTML5 & Responsive CSS3</li>
+                        <li>Vanilla JavaScript (DOM & Fetch API)</li>
+                        <li>Client-Side Heuristic Keyword Scanner</li>
+                        <li>Role Dashboards (Student / Admin)</li>
+                    </ul>
+                </div>
+                <div class="content-card" style="border-top: 4px solid var(--secondary);">
+                    <div class="card-header">Application Layer</div>
+                    <ul class="card-list check">
+                        <li>Spring Boot 3.2.0 Web Engine</li>
+                        <li>RESTful Controllers (<tt>/api/*</tt>)</li>
+                        <li>JavaMailSender (Gmail SMTP OTP)</li>
+                        <li>In-Memory OTP Cache Storage</li>
+                    </ul>
+                </div>
+                <div class="content-card" style="border-top: 4px solid var(--accent);">
+                    <div class="card-header">Database Layer</div>
+                    <ul class="card-list check">
+                        <li>Spring Data JPA & Hibernate ORM</li>
+                        <li>H2 In-Memory Relational Engine</li>
+                        <li>Automated Schema DDL Generation</li>
+                        <li>CRUD Repository Operations</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 45.45%;"></div></div>
+        </div>
+
+        <!-- SLIDE 6: Tech Stack -->
+        <div class="slide">
+            <div class="slide-tag">TECHNOLOGY STACK</div>
+            <h2 class="slide-title">Technical Specifications</h2>
+            <div class="slide-divider"></div>
+            <table class="tech-table">
+                <thead>
+                    <tr>
+                        <th>Layer / Component</th>
+                        <th>Technology Chosen</th>
+                        <th>Purpose & Advantage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Backend Runtime</b></td>
+                        <td>Java 17 (OpenJDK Temurin)</td>
+                        <td>Modern LTS, strong type-safety, high concurrency performance</td>
+                    </tr>
+                    <tr>
+                        <td><b>Backend Framework</b></td>
+                        <td>Spring Boot 3.2.0</td>
+                        <td>Production-ready REST APIs, Embedded Tomcat, Spring Data</td>
+                    </tr>
+                    <tr>
+                        <td><b>Data Persistence</b></td>
+                        <td>Spring Data JPA / Hibernate</td>
+                        <td>Automated ORM entity mapping and database independence</td>
+                    </tr>
+                    <tr>
+                        <td><b>Database Engine</b></td>
+                        <td>H2 In-Memory SQL DB</td>
+                        <td>Instant setup, zero installation overhead for project evaluation</td>
+                    </tr>
+                    <tr>
+                        <td><b>Notification Engine</b></td>
+                        <td>Spring Starter Mail</td>
+                        <td>Real-time email dispatch using Gmail SMTP App Passwords</td>
+                    </tr>
+                    <tr>
+                        <td><b>Frontend Client</b></td>
+                        <td>HTML5, CSS3, ES6 JavaScript</td>
+                        <td>Zero framework bloat, instant page rendering, universal browser compatibility</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 54.54%;"></div></div>
+        </div>
+
+        <!-- SLIDE 7: Key Innovation (Smart Anonymity) -->
+        <div class="slide">
+            <div class="slide-tag">FEATURE SPOTLIGHT</div>
+            <h2 class="slide-title">Key Innovation: Smart Anti-Ragging Anonymity</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-2">
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--primary);">🛡 How The Engine Protects Victims</div>
+                    <ul class="card-list">
+                        <li><b>Real-Time Event Listener:</b> The complaint text area has an active <tt>oninput</tt> listener that triggers on every keystroke.</li>
+                        <li><b>Sensitivity Dictionary:</b> Matches incoming words against high-risk keywords: <i>"ragging", "harassment", "bully", "threat", "abuse", "blackmail"</i>.</li>
+                        <li><b>Visual Safety Cue:</b> An instant green badge appears: <i>"🔒 Sensitive keywords detected: Your identity will be automatically hidden."</i></li>
+                        <li><b>Backend Masking:</b> The student's email/roll number is substituted with <tt>"Anonymous"</tt> during submission so management only sees the incident, protecting the student.</li>
+                    </ul>
+                </div>
+                <div class="content-card" style="background: #0f172a; border: none;">
+                    <div class="card-header" style="color: var(--accent);">💻 Implementation Logic</div>
+                    <div class="code-box">
+<span style="color: #64748b;">// Sensitive keyword dictionary</span>
+const sensitiveKeywords = [
+  "ragging", "harassment", "threat",
+  "bully", "abuse", "blackmail", "senior"
+];
+
+function checkPrivacyKeywords() {
+  const desc = document.getElementById('desc').value.toLowerCase();
+  
+  <span style="color: #38bdf8;">// Check for sensitive matches</span>
+  const isSensitive = sensitiveKeywords.some(
+    kw => desc.includes(kw)
+  );
+
+  if (isSensitive) {
+    document.getElementById('notice').style.display = 'block';
+    finalStudentEmail = 'Anonymous';
+  }
+}
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 63.63%;"></div></div>
+        </div>
+
+        <!-- SLIDE 8: Dual-Role Modules -->
+        <div class="slide">
+            <div class="slide-tag">PORTAL WORKFLOWS</div>
+            <h2 class="slide-title">Application Modules: Student vs. Admin</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-2">
+                <div class="content-card" style="border-top: 4px solid var(--primary);">
+                    <div class="card-header" style="color: var(--primary);">🎓 Student Workflow</div>
+                    <ul class="card-list check">
+                        <li><b>OTP Sign-In:</b> Input email or mobile number to receive dynamic 4-digit code.</li>
+                        <li><b>Categorized Grievance:</b> Select category (Academics, Hostel, Ragging, Mess, Library).</li>
+                        <li><b>Identity Toggle:</b> Auto-anonymity protects student's profile for sensitive categories.</li>
+                        <li><b>Submission Acknowledgment:</b> Instant ticket creation in Spring Boot backend.</li>
+                    </ul>
+                </div>
+                <div class="content-card" style="border-top: 4px solid var(--secondary);">
+                    <div class="card-header" style="color: var(--secondary);">🛠 Admin Workflow</div>
+                    <ul class="card-list check">
+                        <li><b>Role Verification:</b> Credential-guarded access for college authorities.</li>
+                        <li><b>Grievance Grid:</b> Dynamic table listing ID, Category, Description, and Student/Anon.</li>
+                        <li><b>Status Transitions:</b> One-click transition between <tt>Pending</tt>, <tt>Follow-up</tt>, and <tt>Resolved</tt>.</li>
+                        <li><b>Ticket Clean-up:</b> Option to permanently purge resolved issues.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 72.72%;"></div></div>
+        </div>
+
+        <!-- SLIDE 9: Database & Entity Design -->
+        <div class="slide">
+            <div class="slide-tag">DATABASE DESIGN</div>
+            <h2 class="slide-title">Entity Model & Database Schema</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-2">
+                <div class="content-card">
+                    <div class="card-header">📊 'Grievance' Entity Table</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 5px;">
+                        <tr style="background: #f1f5f9; text-align: left;"><th style="padding: 6px;">Field</th><th style="padding: 6px;">Type</th><th style="padding: 6px;">Description</th></tr>
+                        <tr><td style="padding: 6px; font-weight: bold; color: var(--primary);">id</td><td style="padding: 6px;">BIGINT</td><td style="padding: 6px;">Primary Key (Auto-inc)</td></tr>
+                        <tr><td style="padding: 6px; font-weight: bold; color: var(--primary);">studentEmail</td><td style="padding: 6px;">VARCHAR(255)</td><td style="padding: 6px;">Student ID or 'Anonymous'</td></tr>
+                        <tr><td style="padding: 6px; font-weight: bold; color: var(--primary);">category</td><td style="padding: 6px;">VARCHAR(100)</td><td style="padding: 6px;">Department / Issue category</td></tr>
+                        <tr><td style="padding: 6px; font-weight: bold; color: var(--primary);">description</td><td style="padding: 6px;">TEXT</td><td style="padding: 6px;">Complaint explanation</td></tr>
+                        <tr><td style="padding: 6px; font-weight: bold; color: var(--primary);">status</td><td style="padding: 6px;">VARCHAR(50)</td><td style="padding: 6px;">Pending / Resolved</td></tr>
+                    </table>
+                </div>
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--accent);">⚡ Single-Use OTP Store</div>
+                    <ul class="card-list">
+                        <li><b>Fast Hash Map Store:</b> <tt>Map&lt;String, String&gt; otpStorage</tt> matches recipient to a secure 4-digit code.</li>
+                        <li><b>Automatic Invalidation:</b> Once validated at <tt>/api/verify-otp</tt>, the entry is immediately evicted via <tt>otpStorage.remove(key)</tt>.</li>
+                        <li><b>Replay Defense:</b> Eliminates brute-force and token re-use vulnerabilities completely.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 81.81%;"></div></div>
+        </div>
+
+        <!-- SLIDE 10: Future Scope -->
+        <div class="slide">
+            <div class="slide-tag">FUTURE DEVELOPMENTS</div>
+            <h2 class="slide-title">Future Enhancements & Scope</h2>
+            <div class="slide-divider"></div>
+            <div class="grid-4">
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--primary);">📱 SMS Gateway Integration</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Integration with Fast2SMS or Twilio APIs for cellular SMS OTP delivery to mobile numbers without requiring email apps.
+                    </p>
+                </div>
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--secondary);">📎 Media Proof Uploads</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Allow students to attach photos, audio clips, or PDF evidence with encrypted AWS S3 storage.
+                    </p>
+                </div>
+                <div class="content-card">
+                    <div class="card-header" style="color: var(--accent);">⏱ Automated SLA Escalation</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Automatic escalation to Dean or Principal if an urgent grievance is left unattended for over 48 hours.
+                    </p>
+                </div>
+                <div class="content-card">
+                    <div class="card-header" style="color: #8b5cf6;">🤖 AI Urgency Classifier</div>
+                    <p style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                        Employing Natural Language Processing (NLP) models to classify urgency and automatically alert rapid response committees.
+                    </p>
+                </div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 90.9%;"></div></div>
+        </div>
+
+        <!-- SLIDE 11: Conclusion -->
+        <div class="slide dark-theme">
+            <div class="slide-tag">CONCLUSION</div>
+            <h1 class="slide-title">Conclusion & Summary</h1>
+            <div class="subtitle">
+                The Campus Grievance Portal provides a modern, confidential, and robust platform that empowers students and ensures institutional accountability.
+            </div>
+            <div class="info-card-dark" style="margin-bottom: 25px;">
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 16px; color: #e2e8f0;">
+                    <li>✔ <b>Student Empowerment:</b> Safe, anonymous reporting without fear of retaliation.</li>
+                    <li>✔ <b>Operational Excellence:</b> Centralized ticketing with clear status lifecycle management.</li>
+                    <li>✔ <b>Scalable Tech:</b> Built on production-proven Spring Boot, Java 17, and responsive UI.</li>
+                </ul>
+            </div>
+            <h3 style="color: var(--accent); font-size: 24px;">Thank You! Open for Questions & Demonstration.</h3>
+            <div class="progress-bar-container"><div class="progress-bar" style="width: 100%;"></div></div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const counter = document.getElementById('slideCounter');
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) slide.classList.add('active');
+            });
+            counter.innerText = `Slide ${index + 1} of ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                prevSlide();
+            }
+        });
+
+        // Fullscreen toggle
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+

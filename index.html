@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Grievance Portal - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Campus Grievance Portal</h2>
+        <form id="loginForm">
+            <div class="input-group">--
+                <label for="email">Email Address OR Mobile/WhatsApp Number</label>
+                <input type="text" id="email" required placeholder="Enter your email or 10-digit mobile number">
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Password (Admin only)</label>
+                <input type="password" id="password" placeholder="Leave blank if student">
+            </div>
+
+            <button type="submit" class="btn">Login / Send OTP</button>
+        </form>
+
+        <p class="note">
+            <b>Student Login:</b> Enter your Gmail to receive real email OTP, or Mobile number for WhatsApp.
+        </p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

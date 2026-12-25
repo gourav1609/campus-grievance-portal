@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Campus Grievance Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #333; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input[type="text"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { background-color: #007bff; color: white; border: none; padding: 12px; cursor: pointer; border-radius: 4px; width: 100%; font-size: 16px; }
+        .btn:hover { background-color: #0056b3; }
+        .logout-btn { float: right; background-color: #dc3545; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .info-box { background: #e9ecef; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px; color: #333; }
+        .auto-privacy-notice { font-size: 12px; color: #28a745; margin-top: 5px; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <h2>Submit a Grievance</h2>
+        <div class="info-box">Logged in Email: <b id="userEmailDisplay"></b></div>
+
+        <form id="grievanceForm">
+            <div class="form-group">
+                <label for="studentName">Full Name</label>
+                <input type="text" id="studentName" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="rollNumber">Roll Number / Student ID</label>
+                <input type="text" id="rollNumber" required placeholder="Enter your roll number">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Ragging & Harassment">Ragging & Harassment</option>
+                    <option value="Hostel & Infrastructure">Hostel & Infrastructure</option>
+                    <option value="Academics & Exams">Academics & Exams</option>
+                    <option value="Mess & Canteen">Mess & Canteen</option>
+                    <option value="Library">Library</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Complaint Description</label>
+                <textarea id="description" rows="4" required placeholder="Describe your issue in detail..." oninput="checkPrivacyKeywords()"></textarea>
+                <p id="privacyNotice" class="auto-privacy-notice">🔒 Sensitive keywords detected: Your identity will be automatically hidden (Anonymous).</p>
+            </div>
+
+            <button type="submit" class="btn">Submit Grievance Securely</button>
+        </form>
+    </div>
+
+    <script>
+        const studentEmail = localStorage.getItem('userEmail') || 'student@college.edu';
+        document.getElementById('userEmailDisplay').innerText = studentEmail;
+
+        // List of sensitive keywords that trigger auto-anonymity
+        const sensitiveKeywords = [
+            "ragging", "rag", "harassment", "harass", "bulling", "bully", 
+            "threat", "threaten", "abuse", "abused", "blackmail", "senior", 
+            "ragged", "raggingincident", "mentaltorture", "physicalassault"
+        ];
+
+        function checkPrivacyKeywords() {
+            const desc = document.getElementById('description').value.toLowerCase();
+            const notice = document.getElementById('privacyNotice');
+            
+            // Check if any keyword matches
+            const isSensitive = sensitiveKeywords.some(keyword => desc.includes(keyword));
+            
+            if (isSensitive) {
+                notice.style.display = "block";
+            } else {
+                notice.style.display = "none";
+            }
+        }
+
+        document.getElementById('grievanceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const studentName = document.getElementById('studentName').value;
+            const rollNumber = document.getElementById('rollNumber').value;
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value;
+            const descLower = description.toLowerCase();
+
+            // Auto-detect sensitive keywords in description or category
+            const isSensitive = category === "Ragging & Harassment" || 
+                                sensitiveKeywords.some(keyword => descLower.includes(keyword));
+
+            // Automatically hide identity if sensitive words are found
+            const finalEmail = isSensitive ? "CONFIDENTIAL / ANONYMOUS" : studentEmail;
+            const finalDescription = isSensitive 
+                ? `[AUTO-HIDDEN SENSITIVE REPORT] Issue: ${description}`
+                : `Name: ${studentName} | Roll No: ${rollNumber} | Issue: ${description}`;
+
+            try {
+                const response = await fetch('http://localhost:8080/api/grievances', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        studentEmail: finalEmail,
+                        category: category,
+                        description: finalDescription,
+                        status: 'Pending'
+                    })
+                });
+
+                if (response.ok) {
+                    if (isSensitive) {
+                        alert('Grievance submitted successfully. 🔒 Privacy Protected: Sensitive keywords detected, your identity has been automatically hidden.');
+                    } else {
+                        alert('Grievance submitted successfully!');
+                    }
+                    document.getElementById('grievanceForm').reset();
+                    document.getElementById('privacyNotice').style.display = "none";
+                } else {
+                    alert('Failed to submit grievance.');
+                }
+            } catch (err) {
+                console.error('Error submitting grievance:', err);
+                alert('Connection error with backend.');
+            }
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

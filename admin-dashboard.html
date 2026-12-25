@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Campus Grievance Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .btn-resolve { background-color: #28a745; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .btn-followup { background-color: #ffc107; color: black; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .logout-btn { float: right; background-color: #dc3545; color: white; border: none; padding: 8px 15px; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <h2>Admin Dashboard - Manage Grievances</h2>
+        <p>Welcome Admin! Here you can review student complaints and update their statuses.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Email</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="grievanceTableBody">
+                <!-- Grievances will load dynamically here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        async function loadGrievances() {
+            try {
+                const response = await fetch('http://localhost:8080/api/grievances');
+                const grievances = await response.json();
+                
+                const tbody = document.getElementById('grievanceTableBody');
+                tbody.innerHTML = '';
+
+                if (grievances.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No grievances found.</td></tr>`;
+                    return;
+                }
+
+                grievances.forEach(g => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${g.id || 'N/A'}</td>
+                        <td>${g.studentEmail || 'N/A'}</td>
+                        <td>${g.category || 'N/A'}</td>
+                        <td>${g.description || 'N/A'}</td>
+                        <td><b>${g.status || 'Pending'}</b></td>
+                        <td>
+    <button class="btn-followup" onclick="updateStatus(${g.id}, 'Follow-up')">Follow-up</button>
+    <button class="btn-resolve" onclick="updateStatus(${g.id}, 'Resolved')">Resolve</button>
+    <button class="btn-delete" onclick="deleteGrievance(${g.id})" style="background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-left: 5px;">Delete</button>
+</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Error loading grievances:', err);
+            }
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                const response = await fetch(`http://localhost:8080/api/grievances/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    alert(`Complaint status updated to: ${newStatus}`);
+                    loadGrievances(); // Refresh table
+                } else {
+                    alert('Failed to update status');
+                }
+            } catch (err) {
+                console.error('Error updating status:', err);
+            }
+        }
+async function deleteGrievance(id) {
+    if (confirm("Are you sure you want to delete this grievance?")) {
+        try {
+            let response = await fetch(`http://localhost:8080/api/grievances/${id}`, {
+                method: 'DELETE'
+            });
+            let result = await response.json();
+            if (result.status === "success") {
+                alert("Grievance deleted successfully!");
+                loadGrievances(); // Refreshes the table
+            } else {
+                alert("Failed to delete grievance. Please try again.");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Could not connect to the server.");
+        }
+    }
+}
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Load grievances on page open
+        loadGrievances();
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Maven build output
+grievance-backend/target/
+
+# Local secrets / credentials
+grievance-backend/src/main/resources/application-local.properties
+
+# IDE & tooling files
+.vscode/
+.github/modernize/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
