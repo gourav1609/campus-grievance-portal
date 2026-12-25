@@ -8,7 +8,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
     // Check if Admin Login
     if (email === "admin@campus.com") {
         try {
-            const response = await fetch('http://localhost:8080/api/login', {
+            const response = await fetch(`${API_BASE_URL}/api/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })
@@ -29,7 +29,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
     // Student Login: Request OTP flow
     if (!pendingEmail) {
         try {
-            const response = await fetch('http://localhost:8080/api/send-otp', {
+            const response = await fetch(`${API_BASE_URL}/api/send-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email })
@@ -55,13 +55,13 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
             }
         } catch (err) {
             console.error(err);
-            alert('Connection failed! Make sure Spring Boot is running on port 8080.');
+            alert('Connection failed! Backend server may be starting up or unreachable. Please try again in a few seconds.');
         }
     } else {
         // Verify OTP
         const otp = document.getElementById('password').value;
         try {
-            const response = await fetch('http://localhost:8080/api/verify-otp', {
+            const response = await fetch(`${API_BASE_URL}/api/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: pendingEmail, otp })

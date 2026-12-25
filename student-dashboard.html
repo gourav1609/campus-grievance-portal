@@ -58,6 +58,7 @@
         </form>
     </div>
 
+    <script src="config.js"></script>
     <script>
         const studentEmail = localStorage.getItem('userEmail') || 'student@college.edu';
         document.getElementById('userEmailDisplay').innerText = studentEmail;
@@ -102,7 +103,7 @@
                 : `Name: ${studentName} | Roll No: ${rollNumber} | Issue: ${description}`;
 
             try {
-                const response = await fetch('http://localhost:8080/api/grievances', {
+                const response = await fetch(`${API_BASE_URL}/api/grievances`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
